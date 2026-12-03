@@ -49,7 +49,7 @@ head=r('head.html')
 assert head.count('</style>\n<!--temi-->')==1
 head=head.replace('</style>\n<!--temi-->',r('design-g.css')+'\n</style>\n<!--temi-->')
 assert head.count('<!--TEMIJS-->')==1
-head=head.replace('<!--TEMIJS-->','<script>\nwindow.LABT_APP="via";\n'+open(os.path.join(os.path.dirname(d),'temi','labas-temi.js')).read()+'\n</script>')
+head=head.replace('<!--TEMIJS-->','<script>\nwindow.LABT_APP="via";\n'+open(os.path.join(os.path.dirname(d),'temi','labas-temi.js')).read()+'\nwindow.LABI_APP="via";\n'+open(os.path.join(os.path.dirname(d),'temi','labas-icone.js')).read()+'\n</script>')
 # icone 3D (Fluent Emoji, MIT): un'immagine WebP per nome, incorporata nel CSS
 import re,base64,glob
 imgs={}  # icone 3D (Fluent) non più usate: ora icone a linea Lucide (vedi icons.js)
