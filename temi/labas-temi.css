@@ -239,3 +239,22 @@ html[data-theme="dark"][data-labf=sequoia] body #setup .sact .btn.ghost{color:#f
 #lt-morph.f-sequoia .lt-bar i.f{background:#fff}
 @keyframes ltpulse{50%{transform:scale(.92)}}
 /* --- Sequoia (fine) --- */
+/* --- Correzioni (inizio) --- */
+/* Correzioni di design dei temi: tema scuro di Aero e Mountain Lion, contrasti, eccezioni */
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])[data-labf=aero] .seg3{border-color:#5b6b7c!important;background:linear-gradient(180deg,#3a4250 0 45%,#2a303a 50%,#232830)!important}}
+html[data-theme="dark"][data-labf=aero] .seg3{border-color:#5b6b7c!important;background:linear-gradient(180deg,#3a4250 0 45%,#2a303a 50%,#232830)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])[data-labf=aero] .nui-t{background:linear-gradient(180deg,#2c3a4c,#1d2734)!important;color:#eaf5ff!important;border-color:#4f6f92!important}}
+html[data-theme="dark"][data-labf=aero] .nui-t{background:linear-gradient(180deg,#2c3a4c,#1d2734)!important;color:#eaf5ff!important;border-color:#4f6f92!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])[data-labf=mac] .nui-t{background:linear-gradient(180deg,#4a4a4e,#323236)!important;color:#f2f2f5!important;border-color:rgba(255,255,255,.18)!important}}
+html[data-theme="dark"][data-labf=mac] .nui-t{background:linear-gradient(180deg,#4a4a4e,#323236)!important;color:#f2f2f5!important;border-color:rgba(255,255,255,.18)!important}
+/* Y2K: nel tema scuro le voci della barra in basso diventavano grigie sul fondo arcobaleno e non si leggevano */
+html[data-labf=y2k] body nav.nbar .ntr :is(.nt:not([aria-current=page]),.nhm):not(#lt-z){color:#fff!important}
+/* i caratteri dei temi sono più larghi: le etichette della città (paese, ora locale, guida) andavano a capo */
+html[data-labf] #dhx{font-size:14.2px!important;letter-spacing:-.01em}
+/* iPhone: la barra in basso dei temi è scura anche in modalità chiara, ma le voci restavano scure come nella barra di vetro chiaro di iOS */
+html.ios:is([data-labf=s70],[data-labf=aero],[data-labf=mac],[data-labf=sequoia]) body nav.nbar .ntr :is(.nt:not([aria-current=page]),.nhm):not(#lt-z){color:rgba(255,255,255,.86)!important}
+/* iPhone: la voce attiva (icona e scritta) era dello stesso colore del suo bottone e la scritta spariva */
+html.ios:is([data-labf=aero],[data-labf=mac],[data-labf=sequoia]) body nav.nbar .ntr .nt[aria-current=page]:not(#lt-z){color:#fff!important}
+html.ios[data-labf=s70] body nav.nbar .ntr .nt[aria-current=page]:not(#lt-z){color:#22140a!important}
+html.ios[data-labf=y2k] body nav.nbar .ntr .nt[aria-current=page]:not(#lt-z){color:#22093f!important}
+/* --- Correzioni (fine) --- */
