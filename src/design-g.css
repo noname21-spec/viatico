@@ -3987,7 +3987,7 @@ html body #sheet.acconly .shc{max-height:calc(100% - env(safe-area-inset-top,0px
 /* v326 · Impostazioni come il foglio dell'account: alto quanto serve, sezioni in basso, X rossa, sfondo sfocato */
 html body #sheet .shc{height:auto!important;max-height:calc(100% - env(safe-area-inset-top,0px) - 16px)!important;overflow-y:auto!important;overscroll-behavior:contain;transition:transform .32s cubic-bezier(.2,.8,.2,1)!important;touch-action:pan-y}
 html body #sheet .shc.drag{transition:none!important}
-html body #sheet .shfoot{position:sticky;bottom:0;z-index:3;background:var(--bg,#F4F5F8);padding-top:10px!important;margin-top:6px}
+html body #sheet .shfoot{position:sticky;bottom:0;z-index:3;background:transparent;padding-top:10px!important;margin-top:6px}
 html body #sheet #shclose{background:#D64545!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(214,69,69,.8)!important}
 :root[data-theme="dark"] body #sheet #shclose{background:#D64545!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body #sheet #shclose{background:#D64545!important}}
@@ -4474,3 +4474,10 @@ html body main>.blk:is(#itinerario,#mappa,#mangiare,#costi,#consigli),html body 
 html.sa body main>.blk{height:calc(var(--apph) - 60px - 4px - env(safe-area-inset-top,0px) - var(--tb) - 24px + 34px - env(safe-area-inset-bottom,0px)*.45)!important}
 html.ios.ios.ios body main>.blk:is(#itinerario,#mappa,#mangiare,#costi,#consigli),html.ios.ios.ios body.scrolled main>.blk.on:is(#itinerario,#mappa,#mangiare,#costi,#consigli){top:0!important;padding-top:calc(94px + 4px + env(safe-area-inset-top,0px))!important;scroll-padding-top:calc(94px + 4px + env(safe-area-inset-top,0px))!important;transition:none!important}
 html.ios.ios.ios.sa body main>.blk{height:auto!important}
+
+/* v350 impostazioni: la barra in basso (Aspetto · Aiuto · Account e chiudi) galleggia sul contenuto, come su iOS.
+   Prima aveva sotto una fascia squadrata del colore di fondo, che tagliava le schede quando ci passavano sotto (soprattutto nei temi scuri) */
+html body #sheet .shfoot{background:transparent!important;pointer-events:none}
+html body #sheet .shfoot>*{pointer-events:auto}
+html body #sheet .shfoot .stabs{-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);background:color-mix(in srgb,var(--paper,#fff) 94%,transparent)!important;box-shadow:0 8px 24px rgba(0,0,0,.18),var(--sh1)!important}
+html body #sheet .shfoot #shclose{box-shadow:0 8px 22px rgba(0,0,0,.22)!important}
