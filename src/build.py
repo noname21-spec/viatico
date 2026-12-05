@@ -46,10 +46,8 @@ SYNC=r('sync.js').replace('__SB_URL__',SBC.get('url','')).replace('__SB_KEY__',S
 supp=json.load(open(os.path.join(d,'support.json'))) if os.path.exists(os.path.join(d,'support.json')) else {}
 body=r('body.html').replace('__SUPPORT__',supp.get('email','')).replace('__BUILD__',__import__('re').search(r'via-v(\d+)',open('sw.js').read()).group(1)+' · '+datetime.date.today().strftime('%d/%m/%Y'))
 head=r('head.html')
-assert head.count('</style>\n<!--temi-->')==1
-head=head.replace('</style>\n<!--temi-->',r('design-g.css')+'\n</style>\n<!--temi-->')
-assert head.count('<!--TEMIJS-->')==1
-head=head.replace('<!--TEMIJS-->','<script>\nwindow.LABT_APP="via";\n'+open(os.path.join(os.path.dirname(d),'temi','labas-temi.js')).read()+'\nwindow.LABI_APP="via";\n'+open(os.path.join(os.path.dirname(d),'temi','labas-icone.js')).read()+'\n</script>')
+assert head.count('</style>\n</head>')==1
+head=head.replace('</style>\n</head>',r('design-g.css')+'\n</style>\n</head>')
 # icone 3D (Fluent Emoji, MIT): un'immagine WebP per nome, incorporata nel CSS
 import re,base64,glob
 imgs={}  # icone 3D (Fluent) non più usate: ora icone a linea Lucide (vedi icons.js)
