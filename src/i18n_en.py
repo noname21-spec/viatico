@@ -92,7 +92,7 @@ D = {
 'Codice QR per aprire Viaticum': 'QR code to open Viaticum',
 'Fai inquadrare il codice con la fotocamera: si apre Viaticum, pronta da aggiungere alla schermata Home.': 'Have them scan the code with the camera: Viaticum opens, ready to add to the Home screen.',
 'Chiudi': 'Close', 'Annulla': 'Cancel', 'Fatto': 'Done', 'Modifica': 'Edit', 'Modifica ›': 'Edit ›',
-'Avanti ›': 'Next ›', '‹ Indietro': '‹ Back', '‹ Destinazioni': '‹ Destinations', 'Scegli': 'Choose',
+'Avanti ›': 'Next ›', '‹ Indietro': '‹ Back', '‹ Destinazioni': '‹ Destinations', 'Destinazioni': 'Destinations', 'Torna alle destinazioni': 'Back to destinations', 'Scegli': 'Choose',
 'Caricamento…': 'Loading…', 'Offline': 'Offline', 'Dettagli': 'Details', 'Mostra i dettagli': 'Show details',
 'Condividi': 'Share', 'Elenco': 'List', 'Filtra': 'Filter', 'Filtri': 'Filters', 'Tutte': 'All', 'Qualsiasi': 'Any',
 # domande frequenti

@@ -4481,3 +4481,11 @@ html body #sheet .shfoot{background:transparent!important;pointer-events:none}
 html body #sheet .shfoot>*{pointer-events:auto}
 html body #sheet .shfoot .stabs{-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);background:color-mix(in srgb,var(--paper,#fff) 94%,transparent)!important;box-shadow:0 8px 24px rgba(0,0,0,.18),var(--sh1)!important}
 html body #sheet .shfoot #shclose{box-shadow:0 8px 22px rgba(0,0,0,.22)!important}
+
+/* v353 tasto «Destinazioni» sulla copertina della città: pillola bianca piena, dentro la copertina (prima usciva dal bordo in alto
+   e nel vetro diventava una pillola sbiadita), freccia vera e area di tocco da 40px. La testata segue l'altezza della copertina (212px + 14px di margine). */
+#sform .sback:not([hidden]){display:inline-flex!important;align-items:center;gap:3px;min-height:40px;font:600 15px/1 Figtree,system-ui,sans-serif!important;letter-spacing:-.005em}
+#sform .sback svg{flex:none;margin-left:-3px}
+#sform.hascov .stop{position:relative!important;top:calc(-212px - 14px + 12px)!important;left:0!important;right:0!important;height:0!important;margin:0 12px!important;align-items:flex-start!important;z-index:3}
+html body #sform.hascov .sback.sback{height:40px;padding:0 16px 0 10px!important;background:#fff!important;color:#1F2E78!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 8px 20px -8px rgba(13,21,51,.45),0 1px 2px rgba(13,21,51,.12)!important;transition:transform .15s ease}
+html body #sform.hascov .sback.sback:active{transform:scale(.96)}
