@@ -4489,3 +4489,10 @@ html body #sheet .shfoot #shclose{box-shadow:0 8px 22px rgba(0,0,0,.22)!importan
 #sform.hascov .stop{position:relative!important;top:calc(-212px - 14px + 12px)!important;left:0!important;right:0!important;height:0!important;margin:0 12px!important;align-items:flex-start!important;z-index:3}
 html body #sform.hascov .sback.sback{height:40px;padding:0 16px 0 10px!important;background:#fff!important;color:#1F2E78!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 8px 20px -8px rgba(13,21,51,.45),0 1px 2px rgba(13,21,51,.12)!important;transition:transform .15s ease}
 html body #sform.hascov .sback.sback:active{transform:scale(.96)}
+
+/* v354 copertina che vola nel modulo: stesse misure dello skyline della testata, ritaglio e spostamento solo con transform; titolo come quello vero */
+#cvov .cvc,#cvin .cvc{transform-origin:0 0;will-change:transform;border-radius:26px}
+#cvov .cvc svg,#cvin .cvc svg{left:-12%;width:124%;transform-origin:50% 100%}
+#cvov .cvt,#cvin .cvt{will-change:transform,opacity}
+#cvov .cvt b,#cvin .cvt b{font:600 2rem/1.1 Outfit,system-ui,sans-serif;letter-spacing:-.03em}
+#cvov .cvt small,#cvin .cvt small{font:600 .86rem Figtree,system-ui,sans-serif;margin-top:2px}
