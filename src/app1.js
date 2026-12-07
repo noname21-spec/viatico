@@ -2572,6 +2572,63 @@ if(CFG&&CFG.date&&CFG.a_arr&&CFG.r_dep){if(!CFG.date_r)CFG.date_r=CFG.date;setCi
 if(!PICK&&!OPEN&&!HASHT){var t0=Date.now(),rmo=matchMedia("(prefers-reduced-motion: reduce)").matches;geoTrip(function(m){if(m){if(m.cur)return;if(m.k!=null){switchTrip(m.k);return}}setTimeout(function(){openDest()},Math.max(0,(rmo?500:2700)-(Date.now()-t0)))})}}
 else{CFG=null;document.documentElement.classList.add("hold");if(PICK&&CITIES[PICK]){setCity(PD.id);openSetup(true)}else{setCity(null);setTimeout(function(){if(window.viaTour&&!viaTour.seen())viaTour.open(openDest);else openDest()},matchMedia("(prefers-reduced-motion: reduce)").matches?500:2700)}}
 
+/* ===== v357 modalità aeroporto: da 5 ore prima del volo, una schermata unica con conto alla rovescia, gate, carta d'imbarco
+   e le cose da avere pronte ai controlli; lo schermo resta acceso finché è aperta ===== */
+var APM={wl:null,iv:0,f:null};if(!CSI.x)CSI.x="M6 6l12 12M18 6L6 18";
+function apmFlights(){try{var o=wgSnap();return (o&&o.flights)||[]}catch(e){return[]}}
+function apmCur(){var now=Date.now();return apmFlights().filter(function(f){return f.dep&&now>f.dep-5*3600000&&now<f.dep+20*60000}).sort(function(a,b){return a.dep-b.dep})[0]||null}
+function apmTime(t,tz){try{return new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:tz})}catch(e){return new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}}
+function apmLeft(ms){var m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min":m+" min"}
+function apmKey(f){return (CFG&&CFG.tid||"t")+":"+f.k+":"+(f.dep||0)}
+function apmGet(){try{return JSON.parse(localStorage.getItem("via-apm")||"{}")||{}}catch(e){return{}}}
+function apmSet(o){try{localStorage.setItem("via-apm",JSON.stringify(o))}catch(e){}}
+var APCK=[["doc","Documento d'identità o passaporto"],["bp","Carta d'imbarco a portata di mano"],["liq","Liquidi: di regola massimo 100 ml per contenitore, in una busta trasparente (controlla le regole del tuo aeroporto)"],["pb","Power bank e sigarette elettroniche nel bagaglio a mano, non in stiva"],["bat","Telefono carico per la carta d'imbarco"]];
+function apmTick(){var e=$("#apm"),f=APM.f;if(!e||!f)return;var now=Date.now(),cl=$("#apcl",e),ct=$("#apct",e);
+ if(f.imb&&now<f.imb){cl.textContent="Imbarco tra";ct.textContent=apmLeft(f.imb-now)}else if(now<f.dep){cl.textContent=f.imb?"Imbarco aperto · partenza tra":"Partenza tra";ct.textContent=apmLeft(f.dep-now)}else{cl.textContent="Volo";ct.textContent="in partenza"}}
+function apmWake(){try{if(navigator.wakeLock&&document.visibilityState==="visible"&&$("#apm"))navigator.wakeLock.request("screen").then(function(l){APM.wl=l}).catch(function(){})}catch(e){}}
+function apmClose(){var e=$("#apm");if(e)e.remove();clearInterval(APM.iv);try{APM.wl&&APM.wl.release()}catch(x){}APM.wl=null;document.documentElement.classList.remove("apmon")}
+function apmOpen(f){f=f||apmCur();if(!f){toast("La modalità aeroporto si attiva nelle 5 ore prima del volo");return}apmClose();APM.f=f;
+ var tz=f.k==="a"?"Europe/Rome":(PD.TZ||"Europe/Rome"),st=apmGet(),k=apmKey(f),me=st[k]||{ck:{}},nb=bpGet(f.k).length;
+ var e=document.createElement("div");e.id="apm";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label","Modalità aeroporto");
+ e.innerHTML='<div class="apw"><div class="aph"><span>Modalità aeroporto</span><button type="button" class="apx" aria-label="Chiudi">'+csSvg("x",20,"currentColor",2.4)+'</button></div>'+
+  '<div class="aproute"><b>'+esc(f.from||"")+'</b><i aria-hidden="true">'+csSvg("voli",22,"currentColor",2)+'</i><b>'+esc(f.to||"")+'</b></div>'+
+  '<div class="apnum">'+esc([f.num,f.k==="a"?"Andata":"Ritorno",f.fromN&&f.toN?f.fromN+" → "+f.toN:""].filter(Boolean).join(" · "))+'</div>'+
+  '<div class="apcd" aria-live="polite"><small id="apcl"></small><b id="apct"></b></div>'+
+  '<div class="aptimes">'+(f.imb?'<div><small>Imbarco</small><b>'+apmTime(f.imb,tz)+'</b></div>':'')+'<div><small>Partenza</small><b>'+apmTime(f.dep,tz)+'</b></div><label><small>Gate</small><input id="apgate" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="—" value="'+esc(me.g||"")+'" aria-label="Gate"></label></div>'+
+  '<button type="button" class="apbp">'+(nb?"Mostra la carta d'imbarco":"Aggiungi la carta d'imbarco")+'</button>'+
+  '<div class="apck"><h4>Prima dei controlli</h4>'+APCK.map(function(x){var on=!!me.ck[x[0]];return '<label class="apci'+(on?" on":"")+'"><input type="checkbox" data-ap="'+x[0]+'"'+(on?" checked":"")+'><span>'+esc(x[1])+'</span></label>'}).join("")+'</div>'+
+  '<p class="apn">'+(navigator.wakeLock?"Lo schermo resta acceso finché questa schermata è aperta.":"Tieni lo schermo acceso per mostrare la carta d'imbarco.")+'</p></div>';
+ document.body.appendChild(e);document.documentElement.classList.add("apmon");
+ var save=function(){var o=apmGet();o[k]=me;var ks=Object.keys(o);if(ks.length>12)delete o[ks[0]];apmSet(o)};
+ $(".apx",e).addEventListener("click",apmClose);
+ $(".apbp",e).addEventListener("click",function(){if(bpGet(f.k).length)bpOpen(f.k);else tixPick(null)});
+ $("#apgate",e).addEventListener("input",function(){me.g=this.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(this.value!==me.g)this.value=me.g;save()});
+ e.addEventListener("change",function(x){var t=x.target;if(t.dataset&&t.dataset.ap){me.ck[t.dataset.ap]=t.checked;t.parentNode.classList.toggle("on",t.checked);save()}});
+ e.addEventListener("keydown",function(x){if(x.key==="Escape")apmClose()});
+ apmTick();APM.iv=setInterval(apmTick,15000);apmWake();try{$(".apx",e).focus({preventScroll:true})}catch(x){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&$("#apm")){apmWake();apmTick()}});
+/* il pulsante compare da solo nelle 5 ore prima del volo */
+function apmChip(){var f=null;try{f=apmCur()}catch(e){}var c=$("#apchip"),busy=!!document.querySelector("#dest.on,#setup.on,#sheet.on");
+ if(!f||busy){if(c)c.hidden=true;return}
+ if(!c){c=document.createElement("button");c.type="button";c.id="apchip";c.className="apchip";c.addEventListener("click",function(){apmOpen()});document.body.appendChild(c)}
+ c.innerHTML=csSvg("voli",18,"currentColor",2)+'<span>Modalità aeroporto · '+esc(f.num||(f.k==="a"?"andata":"ritorno"))+'</span>';c.hidden=false}
+setTimeout(apmChip,1500);setInterval(apmChip,60000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(apmChip,300)});
+window.addEventListener("hashchange",function(){if(location.hash==="#aeroporto")apmOpen()});if(location.hash==="#aeroporto")setTimeout(function(){apmOpen()},1200);
+window.__apmOpen=apmOpen;
+
+/* ===== v357 ricerca vocale in «Dove vai?»: tocca il microfono e di' la città o il paese ===== */
+(function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,lab=document.querySelector("#dpick .dsearch");if(!SR||!lab||!window.dfind)return;
+ var b=document.createElement("button");b.type="button";b.className="dmic";b.setAttribute("aria-label","Cerca con la voce");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';lab.appendChild(b);
+ var rec=null,on=false;
+ function stop(){on=false;b.classList.remove("on");b.setAttribute("aria-label","Cerca con la voce");dfind.placeholder="Dove vuoi andare?"}
+ b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(on){try{rec.stop()}catch(x){}return}
+  rec=new SR();rec.lang="it-IT";rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+  rec.onresult=function(ev){var t="";for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;t=t.replace(/[.,!?]+$/,"").replace(/^(vado a|andiamo a|voglio andare a|a|in)\s+/i,"").trim();if(t){dfind.value=t.charAt(0).toUpperCase()+t.slice(1);dfind.dispatchEvent(new Event("input",{bubbles:true}))}};
+  rec.onerror=function(ev){if(ev.error==="not-allowed"||ev.error==="service-not-allowed")toast("Consenti l'uso del microfono per cercare con la voce");else if(ev.error==="no-speech")toast("Non ho sentito nulla: riprova")};
+  rec.onend=stop;
+  try{rec.start();on=true;b.classList.add("on");b.setAttribute("aria-label","Sto ascoltando: tocca per fermare");dfind.value="";dfind.placeholder="Ti ascolto…"}catch(x){stop()}});
+})();
+
 })();
 
 /* condividi il viaggio: un solo punto d'ingresso */

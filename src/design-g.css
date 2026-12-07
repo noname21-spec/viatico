@@ -4501,3 +4501,39 @@ html body #sform.hascov .sback.sback:active{transform:scale(.96)}
 #cvbk{position:fixed;inset:0;z-index:9000;pointer-events:none}
 #cvbk .cvc{position:absolute!important;aspect-ratio:auto!important;margin:0;box-shadow:none;transform-origin:0 0;will-change:transform;border-radius:26px}
 #cvbk .cvc svg{left:-12%;width:124%;transform-origin:50% 100%}
+
+/* v357 modalità aeroporto */
+.apchip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#14224F;color:#fff;font:600 14px Figtree,system-ui,sans-serif;box-shadow:0 10px 28px -10px rgba(13,21,51,.6);border:0;white-space:nowrap}
+.apchip[hidden],html.apmon .apchip{display:none}
+.apchip svg{color:#E1AD21}
+#apm{position:fixed;inset:0;z-index:9500;background:#0B1230;color:#fff;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));animation:apin .28s ease-out}
+@keyframes apin{from{opacity:0;transform:translateY(16px)}}
+#apm .apw{max-width:520px;margin:0 auto}
+#apm .aph{display:flex;align-items:center;justify-content:space-between;font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#E1AD21}
+#apm .apx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+#apm .aproute{display:flex;align-items:center;justify-content:center;gap:16px;margin:22px 0 4px;font:700 44px/1 Outfit,system-ui,sans-serif;letter-spacing:-.02em}
+#apm .aproute i{color:#E1AD21;display:grid}
+#apm .apnum{text-align:center;color:rgba(255,255,255,.72);font:500 14.5px Figtree,system-ui,sans-serif}
+#apm .apcd{margin:22px 0 14px;padding:18px;border-radius:22px;background:linear-gradient(160deg,#2340A0,#14224F);text-align:center}
+#apm .apcd small{display:block;font:600 13px Figtree,system-ui,sans-serif;color:rgba(255,255,255,.75)}
+#apm .apcd b{display:block;margin-top:4px;font:700 40px/1.1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#apm .aptimes{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+#apm .aptimes>*{padding:12px;border-radius:16px;background:rgba(255,255,255,.07);text-align:center}
+#apm .aptimes small{display:block;font:600 12px Figtree,system-ui,sans-serif;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.05em}
+#apm .aptimes b{display:block;margin-top:2px;font:700 24px Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#apm #apgate{width:100%;margin-top:2px;border:0;background:none;color:#E1AD21;text-align:center;font:700 24px Outfit,system-ui,sans-serif;text-transform:uppercase;outline:none}
+#apm #apgate::placeholder{color:rgba(255,255,255,.35)}
+#apm .apbp{display:block;width:100%;margin:14px 0 18px;padding:16px;border:0;border-radius:16px;background:#E1AD21;color:#14224F;font:700 16px Figtree,system-ui,sans-serif}
+#apm .apck h4{margin:0 0 6px;font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+#apm .apci{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;border-top:1px solid rgba(255,255,255,.1);font:500 15px/1.35 Figtree,system-ui,sans-serif;cursor:pointer}
+#apm .apci input{flex:none;width:22px;height:22px;margin:0;accent-color:#E1AD21}
+#apm .apci.on span{opacity:.55;text-decoration:line-through}
+#apm .apn{margin:16px 0 0;text-align:center;font:500 13px Figtree,system-ui,sans-serif;color:rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:reduce){#apm{animation:none}}
+/* v357 microfono nella ricerca */
+.dsearch .dmic{flex:none;width:36px;height:36px;margin-right:-6px;border:0;border-radius:50%;background:transparent;color:var(--ac,#2340A0);display:grid;place-items:center}
+.dsearch .dmic svg{width:21px;height:21px}
+.dsearch .dmic.on{background:#E03131;color:#fff;animation:dmicp 1.2s ease-in-out infinite}
+@keyframes dmicp{50%{box-shadow:0 0 0 7px rgba(224,49,49,.2)}}
+@media (prefers-reduced-motion:reduce){.dsearch .dmic.on{animation:none}}
+#apm .aproute i svg{transform:rotate(90deg)}
