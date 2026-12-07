@@ -4496,3 +4496,8 @@ html body #sform.hascov .sback.sback:active{transform:scale(.96)}
 #cvov .cvt,#cvin .cvt{will-change:transform,opacity}
 #cvov .cvt b,#cvin .cvt b{font:600 2rem/1.1 Outfit,system-ui,sans-serif;letter-spacing:-.03em}
 #cvov .cvt small,#cvin .cvt small{font:600 .86rem Figtree,system-ui,sans-serif;margin-top:2px}
+
+/* v355 copertina che torna nella sua scheda */
+#cvbk{position:fixed;inset:0;z-index:9000;pointer-events:none}
+#cvbk .cvc{position:absolute!important;aspect-ratio:auto!important;margin:0;box-shadow:none;transform-origin:0 0;will-change:transform;border-radius:26px}
+#cvbk .cvc svg{left:-12%;width:124%;transform-origin:50% 100%}

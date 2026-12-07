@@ -1940,7 +1940,7 @@ $$("#dgrid .dcity,#dpcr .dpc").forEach(function(b){if(b.querySelector(".dcv"))re
    (niente left/top/width/height, che ridisegnavano lo skyline a ogni fotogramma); lo skyline ha la stessa misura della testata;
    all'arrivo il titolo scivola dove sta quello vero e solo dopo il velo sfuma */
 function cvT(){var W=Math.min(innerWidth,640),L=(innerWidth-W)/2,T={x:L+12,y:12,w:W-24,h:212};try{var f=$("#sform"),st=$("#setup"),r=f.getBoundingClientRect(),cs=getComputedStyle(f),pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0;if(r.width>120)T={x:Math.round(r.left+pl),y:Math.round(r.top+pt+(st?st.scrollTop:0)),w:Math.round(r.width-pl-pr),h:212}}catch(e){}return T}
-function cvGo(btn,d,fn){var cv=btn.querySelector(".dcv");if(!cv||!cv.querySelector("svg")||!btn.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return zoomGo(btn,d,fn);if(zbusy)return;zbusy=true;
+function cvGo(btn,d,fn){var cv=btn.querySelector(".dcv");try{if(destEl.classList.contains("pick"))sessionStorage.setItem("via-cvpick",JSON.stringify({id:d.id,y:destEl.scrollTop}));else sessionStorage.removeItem("via-cvpick")}catch(e){}if(!cv||!cv.querySelector("svg")||!btn.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return zoomGo(btn,d,fn);if(zbusy)return;zbusy=true;
 var r=cv.getBoundingClientRect(),s0=cv.querySelector("svg").getBoundingClientRect(),T=cvT(),
  ov=document.createElement("div");ov.id="cvov";ov.setAttribute("aria-hidden","true");ov.innerHTML='<div class="cvbg"></div>';var c=cv.cloneNode(true);c.classList.add("cvc");c.style.cssText="left:"+T.x+"px;top:"+T.y+"px;width:"+T.w+"px;height:"+T.h+"px";ov.appendChild(c);
 var t=document.createElement("div");t.className="cvt";t.innerHTML='<b>'+esc(d.n)+'</b><small>'+esc((d.c||"")+" · guida completa")+'</small>';t.style.top=(T.y+T.h+18)+"px";ov.appendChild(t);document.body.appendChild(ov);
@@ -1959,6 +1959,23 @@ cvCalm(function(){try{var a=c.getBoundingClientRect(),b=bn.getBoundingClientRect
  if(Math.abs(b.left-a.left)+Math.abs(b.top-a.top)+Math.abs(b.width-a.width)+Math.abs(b.height-a.height)>1.5){mv=1;c.style.transformOrigin="0 0";c.animate([{transform:"none"},{transform:"translate("+(b.left-a.left)+"px,"+(b.top-a.top)+"px) scale("+(b.width/a.width)+","+(b.height/a.height)+")"}],{duration:D,easing:E,fill:"forwards"})}
  var h=$("#sdest"),tb=t&&t.querySelector("b");if(h&&tb&&h.offsetWidth){var ta=tb.getBoundingClientRect(),hb=h.getBoundingClientRect(),ts=hb.height&&ta.height?hb.height/ta.height:1;if(Math.abs(hb.left-ta.left)+Math.abs(hb.top-ta.top)>1.5){mv=1;t.style.transformOrigin="0 0";t.animate([{transform:"none",opacity:1},{transform:"translate("+(hb.left-ta.left)+"px,"+(hb.top-ta.top)+"px) scale("+ts+")",opacity:1}],{duration:D,easing:E,fill:"forwards"})}}
  setTimeout(done,mv?D:0)}catch(x){done()}})}
+/* v355 all'indietro: toccando «Destinazioni» la copertina della testata torna dentro la sua scheda in «Dove vai?»,
+   con lo stesso movimento dell'andata al contrario (transform e ritaglio). Se la scheda non è in vista, la copertina sfuma. */
+function cvBack(){var bn=$("#sform .scov"),id=bn&&bn.dataset.id,dcv=bn&&bn.querySelector(".dcv");
+if(zbusy||!bn||!dcv||!bn.offsetWidth||!document.body.animate||matchMedia("(prefers-reduced-motion: reduce)").matches){var p0=null;try{p0=JSON.parse(sessionStorage.getItem("via-cvpick")||"null");sessionStorage.removeItem("via-cvpick")}catch(e){}openDest();if(p0&&id&&p0.id===id){try{destEl.classList.add("pick");DOPEN=false;renderDest();destEl.scrollTop=p0.y||0;window.__band&&__band()}catch(e){}}return}
+var a=bn.getBoundingClientRect(),ov=document.createElement("div");ov.id="cvbk";ov.setAttribute("aria-hidden","true");var c=dcv.cloneNode(true);c.classList.add("cvc");c.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px";ov.appendChild(c);document.body.appendChild(ov);
+zbusy=true;var pk=null;try{pk=JSON.parse(sessionStorage.getItem("via-cvpick")||"null");sessionStorage.removeItem("via-cvpick")}catch(e){}
+openDest();if(pk&&pk.id===id){try{destEl.classList.add("pick");DOPEN=false;renderDest();destEl.scrollTop=pk.y||0;window.__band&&__band()}catch(e){}}
+requestAnimationFrame(function(){requestAnimationFrame(function(){var card=null,end=function(){zbusy=false;if(card)card.style.visibility="";if(ov.parentNode)ov.remove()};
+ try{document.querySelectorAll('#dest [data-c="'+id+'"] .dcv,#dest [data-city="'+id+'"] .dcv').forEach(function(e){if(card)return;var r=e.getBoundingClientRect();if(r.width>40&&r.top>-r.height/2&&r.bottom<innerHeight+r.height/2)card=e});
+ if(!card){c.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.96)"}],{duration:240,easing:"ease-out",fill:"forwards"});setTimeout(end,260);return}
+ /* la scheda può essere ancora in salita con l'elenco: prima la porto al suo posto finale, poi misuro */
+ for(var q=card;q&&q!==document.body;q=q.parentElement){try{q.getAnimations().forEach(function(an){if(an.effect&&an.effect.getComputedTiming&&an.effect.getComputedTiming().iterations!==Infinity)an.finish()})}catch(x){}}
+ var r=card.getBoundingClientRect(),s=r.height/a.height,X=Math.max(0,(a.width-r.width/s)/2),tx=r.left-a.left-s*X,ty=r.top-a.top,sv=c.querySelector("svg"),s0=card.querySelector("svg"),fw=sv?sv.getBoundingClientRect().width:0,k=fw&&s0?s0.getBoundingClientRect().width/(fw*s):1,E="cubic-bezier(.3,1,.35,1)",D=480;
+ card.style.visibility="hidden";
+ c.animate([{transform:"none",clipPath:"inset(0px 0px round 26px)"},{transform:"translate("+tx+"px,"+ty+"px) scale("+s+")",clipPath:"inset(0px "+X+"px round "+(18/s)+"px)"}],{duration:D,easing:E,fill:"forwards"});
+ if(sv&&Math.abs(k-1)>.01)sv.animate([{transform:"none"},{transform:"scale("+k+")"}],{duration:D,easing:E,fill:"forwards"});
+ setTimeout(end,D+20)}catch(x){end()}})})}
 /* aspetta che il telefono abbia finito di preparare il modulo (due fotogrammi veloci di fila, al massimo 700 ms): così lo scivolamento non parte a scatti */
 function cvCalm(cb){var n=0,t0=0,l=0;function f(now){if(!t0){t0=l=now;return requestAnimationFrame(f)}n=now-l<24?n+1:0;l=now;if(n>=2||now-t0>700)cb();else requestAnimationFrame(f)}requestAnimationFrame(f)}
 function pkBanner(){var f=$("#sform");if(!f||!PD)return;var o=$(".scov",f);if(o&&o.dataset.id===PD.id)return;if(o)o.remove();o=document.createElement("div");o.className="scov";o.dataset.id=PD.id;o.setAttribute("aria-hidden","true");var cv=pkMk(PD.id);o.appendChild(cv);f.insertBefore(o,f.firstChild);f.classList.add("hascov");if(cv.classList.contains("ne")){var n=0,id=PD.id;(function rt(){var z=pkSvg(id);if(z){cv.classList.remove("ne");cv.appendChild(z)}else if(++n<20)setTimeout(rt,150)})()}}
@@ -2281,7 +2298,7 @@ function cityGo(b,id){var d=dOf(id);
 if(!d.ok){b.animate&&b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}],{duration:300,easing:"ease-out"});toast("La guida di "+d.n+" arriva presto ✨");return}
 var ex=sameCity(d.id);if(ex.length){var e0=ex[0];ask("Hai già un viaggio a "+d.n,"Vuoi aprire quello che hai già o organizzarne uno nuovo?",[{t:"＋ Nuovo viaggio a "+d.n,fn:function(){startNew(d,b)}},{t:"Apri il viaggio esistente",fn:function(){if(e0.cur){if(d.id!==PD.id)goCity(d.id);else{closeDest();setCity(PD.id)}}else switchTrip(e0.i)}}]);return}
 (b.querySelector(".dcv svg")?cvGo:zoomGo)(b,d,function(){if(d.id!==PD.id){goCity(d.id,"setup");return}setCity(d.id);closeDest();openSetup(!CFG)})}
-$("#sback").addEventListener("click",function(){openDest()});
+$("#sback").addEventListener("click",function(){cvBack()});
 $("#shdest").addEventListener("click",function(){openDest()});
 $("#ahome").addEventListener("click",function(){openDest()});
 /* il nome della città apre l'elenco dei viaggi: cambia viaggio o torna a tutti i viaggi */
