@@ -1,0 +1,93 @@
+# Da salvare nel repository come .github/workflows/foto-citta.yml
+name: Foto delle città
+on:
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: "Città da rifare, es. roma,paris (vuoto = solo quelle mancanti)"
+        required: false
+permissions:
+  contents: write
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cerca e scarica
+        env:
+          SOLO: ${{ inputs.solo }}
+        run: |
+          cat > /tmp/foto.py <<'PY'
+          import json, os, re, time, html, urllib.parse, urllib.request
+          CITTA = {
+           "amburgo":"Hamburg Speicherstadt","amsterdam":"Amsterdam canal houses","atene":"Acropolis Athens",
+           "bcn":"Barcelona Sagrada Familia","berlino":"Brandenburger Tor","bruxelles":"Grand Place Brussels",
+           "bucarest":"Romanian Athenaeum","budapest":"Hungarian Parliament Danube","copenaghen":"Nyhavn Copenhagen",
+           "cracovia":"Krakow Main Square","dublino":"Ha'penny Bridge Dublin","edimburgo":"Edinburgh Castle",
+           "firenze":"Florence Cathedral panorama","ginevra":"Geneva Jet d'Eau","helsinki":"Helsinki Cathedral",
+           "istanbul":"Istanbul Hagia Sophia","lisbona":"Lisbon Alfama tram","londra":"London Tower Bridge",
+           "lubiana":"Ljubljana Triple Bridge","madrid":"Madrid Gran Via","malaga":"Malaga Alcazaba",
+           "milano":"Milan Cathedral facade","monaco":"Munich Marienplatz","napoli":"Naples Vesuvius panorama",
+           "oslo":"Oslo Opera House","paris":"Eiffel Tower Paris","porto":"Porto Ribeira Douro",
+           "praga":"Prague Charles Bridge","reykjavik":"Reykjavik Hallgrimskirkja","riga":"Riga Old Town",
+           "roma":"Colosseum Rome","salisburgo":"Salzburg Hohensalzburg","siviglia":"Seville Plaza de Espana",
+           "sofia":"Alexander Nevsky Cathedral Sofia","stoccolma":"Stockholm Gamla Stan","tallinn":"Tallinn Old Town",
+           "valencia":"Valencia City of Arts and Sciences","valletta":"Valletta skyline","varsavia":"Warsaw Old Town Square",
+           "venezia":"Venice Grand Canal","vienna":"Schonbrunn Palace","vilnius":"Vilnius Old Town",
+           "zagabria":"Zagreb St. Mark's Church","zurigo":"Zurich Limmat Grossmunster"}
+          UA = {"User-Agent":"ViaticumFoto/1.0 (support.viaticum@gmail.com)"}
+          def get(url):
+              for i in range(4):
+                  try:
+                      return urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=60).read()
+                  except Exception:
+                      if i==3: raise
+                      time.sleep(10*(i+1))
+          def cerca(q):
+              p={"action":"query","format":"json","generator":"search","gsrnamespace":6,"gsrlimit":30,
+                 "gsrsearch":q,"prop":"imageinfo","iiprop":"url|size|mime|extmetadata","iiurlwidth":1280}
+              r=json.loads(get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(p)))
+              return sorted(r.get("query",{}).get("pages",{}).values(),key=lambda x:x["index"])
+          def buona(p):
+              i=p["imageinfo"][0]; lic=i["extmetadata"].get("LicenseShortName",{}).get("value","")
+              return (i["mime"]=="image/jpeg" and i["width"]>=1600 and 1.2<=i["width"]/i["height"]<=2.2
+                      and re.match(r"(CC0|CC BY(-SA)? |Public domain)",lic)
+                      and not re.search(r"map|plan|montage|collage|interior|18\d\d|19\d\d",p["title"],re.I))
+          def pulito(s): return html.unescape(re.sub(r"<[^>]+>","",s)).strip()
+          os.makedirs("foto",exist_ok=True)
+          try: crediti=json.load(open("foto/crediti.json",encoding="utf-8"))
+          except Exception: crediti={}
+          solo=[x.strip() for x in os.environ.get("SOLO","").split(",") if x.strip()]
+          for id,q in CITTA.items():
+              if solo and id not in solo: continue
+              if not solo and id in crediti: continue
+              try:
+                  trovate=[p for p in cerca(q+' incategory:"Quality images"') if buona(p)] or [p for p in cerca(q) if buona(p)]
+                  # nel rifare una città scarta le foto già proposte
+                  viste=crediti.get(id,{}).get("viste",[])
+                  nuove=[p for p in trovate if p["title"] not in viste]
+                  if not nuove: print("NIENTE:",id); continue
+                  p=nuove[0]; i=p["imageinfo"][0]; m=i["extmetadata"]
+                  data=get(i["thumburl"])
+                  open(f"foto/{id}.jpg","wb").write(data)
+                  crediti[id]={"titolo":p["title"],"autore":pulito(m.get("Artist",{}).get("value","")),
+                     "licenza":m.get("LicenseShortName",{}).get("value",""),
+                     "licenza_url":m.get("LicenseUrl",{}).get("value",""),
+                     "fonte":i["descriptionurl"],"viste":viste+[p["title"]]}
+                  print("ok:",id,p["title"])
+              except Exception as e:
+                  print("ERRORE:",id,e)
+              time.sleep(1)
+          json.dump(crediti,open("foto/crediti.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
+          e=html.escape
+          schede="".join(f'<figure><img src="{k}.jpg?{len(v["viste"])}" loading="lazy"><figcaption><b>{k}</b><br>{e(v["autore"])} · {e(v["licenza"])} · <a href="{e(v["fonte"])}">fonte</a></figcaption></figure>' for k,v in sorted(crediti.items()))
+          open("foto/index.html","w",encoding="utf-8").write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foto città</title><style>body{font-family:sans-serif;background:#0d1330;color:#fff;margin:12px}img{width:100%;border-radius:14px}figure{margin:0 0 20px}a{color:#e8b23a}</style>'+schede)
+          print(len(crediti),"città su",len(CITTA))
+          PY
+          python3 /tmp/foto.py
+      - name: Salva nel repository
+        run: |
+          git config user.name "foto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add foto
+          git diff --cached --quiet || (git commit -m "Foto delle città" && git push)
